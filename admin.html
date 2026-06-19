@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CertixAfrica — Console Admin</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--surface3:#2a2f47;--border:rgba(255,255,255,0.08);--border-a:rgba(99,102,241,0.5);--accent:#6366f1;--accent2:#818cf8;--glow:rgba(99,102,241,0.15);--ok:#10b981;--err:#ef4444;--text:#e2e8f0;--muted:#64748b;--dim:#94a3b8;--r:10px;--rs:6px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;font-size:14px;}
+aside{width:260px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
+.brand{padding:20px 18px 14px;border-bottom:1px solid var(--border);}
+.brand-row{display:flex;align-items:center;gap:10px;}
+.brand-ico{width:34px;height:34px;background:linear-gradient(135deg,#6366f1,#a855f7);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;box-shadow:0 0 20px rgba(99,102,241,0.4);}
+.brand-name{font-size:15px;font-weight:700;color:#fff;}
+.brand-sub{font-size:10px;color:var(--muted);margin-left:44px;letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
+.proj-zone{padding:12px 14px;border-bottom:1px solid var(--border);background:var(--surface2);}
+.proj-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:7px;}
+.proj-row{display:flex;gap:6px;align-items:center;}
+#proj-sel{flex:1;background:var(--surface3);border:1px solid var(--border);color:var(--text);border-radius:var(--rs);padding:7px 9px;font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;outline:none;}
+.ico-btn{width:30px;height:30px;border:1px solid var(--border);background:var(--surface3);color:var(--dim);border-radius:var(--rs);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .2s;flex-shrink:0;}
+.ico-btn:hover{background:var(--glow);color:var(--accent2);border-color:var(--border-a);}
+.ico-btn.del:hover{background:rgba(239,68,68,.12);color:var(--err);border-color:rgba(239,68,68,.4);}
+nav{flex:1;padding:10px 0;overflow-y:auto;}
+.nav-lbl{padding:8px 18px 3px;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);}
+.mitem{display:flex;align-items:center;gap:10px;padding:9px 18px;color:var(--dim);cursor:pointer;border:none;background:none;width:100%;text-align:left;font-size:13px;font-family:'Inter',sans-serif;border-left:3px solid transparent;transition:all .15s;}
+.mitem:hover{color:var(--text);background:rgba(255,255,255,0.04);}
+.mitem.active{color:var(--accent2);background:var(--glow);border-left-color:var(--accent);font-weight:500;}
+.mitem i{width:16px;text-align:center;}
+.side-foot{padding:12px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);}
+.stime{font-size:11px;color:var(--muted);}
+main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.htitle{font-size:15px;font-weight:600;color:#fff;}
+.hacts{display:flex;gap:8px;}
+.content{flex:1;overflow-y:auto;padding:22px 26px;}
+.section{display:none;}.section.active{display:block;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:var(--rs);border:none;cursor:pointer;font-size:12.5px;font-weight:600;font-family:'Inter',sans-serif;transition:all .2s;white-space:nowrap;}
+.btn-accent{background:var(--accent);color:#fff;}.btn-accent:hover{background:var(--accent2);box-shadow:0 0 16px rgba(99,102,241,.35);}
+.btn-ok{background:var(--ok);color:#fff;}.btn-ok:hover{background:#059669;}
+.btn-ghost{background:transparent;color:var(--dim);border:1px solid var(--border);}.btn-ghost:hover{color:var(--text);background:rgba(255,255,255,.05);}
+.btn-full{width:100%;justify-content:center;}
+.btn-del{background:transparent;color:var(--err);border:none;padding:4px 8px;font-size:11px;cursor:pointer;font-family:'Inter',sans-serif;border-radius:4px;}.btn-del:hover{background:rgba(239,68,68,.1);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:14px;}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.cico{width:30px;height:30px;border-radius:7px;background:var(--glow);border:1px solid var(--border-a);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--accent2);flex-shrink:0;}
+.ctitle{font-size:13px;font-weight:600;color:#fff;}.csub{font-size:11px;color:var(--muted);margin-top:2px;}
+.fg{margin-bottom:11px;}
+label{display:block;font-size:10.5px;font-weight:500;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.8px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;}
+input[type=text],input[type=date],input[type=number],input[type=email],input[type=tel]{width:100%;padding:8px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:border .2s;}
+input[type=text]:focus,input[type=date]:focus,input[type=number]:focus,input[type=email]:focus,input[type=tel]:focus{border-color:var(--accent);background:var(--surface3);}
+input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;cursor:pointer;}
+.toggle-g{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);padding:3px;gap:3px;width:fit-content;}
+.tog-in{display:none;}.tog-lbl{padding:5px 13px;border-radius:4px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s;}
+.tog-in:checked+.tog-lbl{background:var(--accent);color:#fff;}
+.divider{height:1px;background:var(--border);margin:10px 0;}
+.dl-toggle{position:relative;display:inline-flex;align-items:center;gap:7px;cursor:pointer;}
+.dl-toggle input{opacity:0;width:0;height:0;position:absolute;}
+.dl-track{width:36px;height:20px;background:var(--err);border-radius:100px;transition:background .2s;flex-shrink:0;position:relative;}
+.dl-track::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s;}
+.dl-toggle input:checked+.dl-track{background:var(--ok);}
+.dl-toggle input:checked+.dl-track::after{transform:translateX(16px);}
+.dl-toggle-lbl{font-size:11px;font-weight:600;color:var(--err);min-width:46px;}
+.dl-toggle input:checked~.dl-toggle-lbl{color:var(--ok);}
+.part-row{display:grid;grid-template-columns:32px 36px 1fr 140px 130px 110px 120px 90px;gap:0;padding:9px 12px;border-bottom:1px solid var(--border);align-items:center;transition:background .12s;}
+.part-row:last-child{border-bottom:none;}.part-row:hover{background:rgba(255,255,255,.025);}
+.part-avatar{width:27px;height:27px;border-radius:50%;background:var(--glow);border:1px solid var(--border-a);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--accent2);}
+.part-name{font-size:12.5px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.part-sub{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.acc-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:100px;font-size:10.5px;font-weight:600;}
+.acc-yes{background:rgba(16,185,129,.12);color:var(--ok);border:1px solid rgba(16,185,129,.25);}
+.acc-no{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+.prev-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:16px;overflow:hidden;margin-bottom:14px;}
+.prev-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.prev-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);display:flex;align-items:center;gap:7px;}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+#zoom-sel{background:var(--surface3);border:1px solid var(--border);color:var(--dim);border-radius:4px;padding:3px 6px;font-size:11px;cursor:pointer;outline:none;}
+.prev-inner{display:flex;justify-content:center;overflow:hidden;}
+/* CERTIFICATE */
+.cert{width:1123px;height:794px;background:#fff;padding:45px 65px;border:20px solid transparent;box-sizing:border-box;position:relative;display:flex;flex-direction:column;justify-content:space-between;color:#1e293b;font-size:1.05rem;line-height:1.6;overflow:hidden;font-family:'Segoe UI',sans-serif;}
+.cert.has-border{border:20px double #1e293b !important;}
+.sname{font-weight:700;font-size:1.1rem;color:#1e293b;margin-bottom:2px;}
+.cert h1{font-family:'Playfair Display',Georgia,serif;text-align:center;color:#1e293b;margin:10px 0 15px;font-size:2.2rem;letter-spacing:3px;text-transform:uppercase;}
+.hl{font-weight:700;color:#2563eb;}
+.cbody{flex:1;display:flex;flex-direction:column;justify-content:center;gap:7px;margin-bottom:15px;}
+.themes{margin:3px 0 3px 40px;font-weight:500;}
+.cfooter{display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto;}
+.sigarea{text-align:right;min-width:320px;display:flex;flex-direction:column;align-items:flex-end;}
+/* z-index layers: bg=1, deco-behind-bg=0, deco-behind-text=2, text=3, wm=4, deco-above-text=5+ */
+.cert .sinfo,.cert h1,.cert .cbody,.cert .cfooter{position:relative;z-index:3;}
+#cert-bg{position:absolute;top:0;left:0;width:100%;height:100%;background-size:cover;background-position:center;background-repeat:no-repeat;z-index:1;pointer-events:none;transition:opacity .3s;}
+#deco-layer{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:auto;}
+#wm-layer{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:hidden;}
+/* DECO */
+.deco{position:absolute;cursor:move;display:inline-block;border:1.5px dashed transparent;user-select:none;box-sizing:border-box;transition:border-color .15s;}
+.deco:hover{border-color:#2563eb;}
+.deco.selected{border:2px solid #2563eb !important;}
+.deco img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;}
+.rh{position:absolute;width:10px;height:10px;background:#2563eb;border:2px solid #fff;border-radius:2px;z-index:9999;display:none;}
+.deco.selected .rh{display:block;}
+.rh.tl{top:-5px;left:-5px;cursor:nw-resize;}.rh.tc{top:-5px;left:calc(50% - 5px);cursor:n-resize;}
+.rh.tr{top:-5px;right:-5px;cursor:ne-resize;}.rh.ml{top:calc(50% - 5px);left:-5px;cursor:w-resize;}
+.rh.mr{top:calc(50% - 5px);right:-5px;cursor:e-resize;}.rh.bl{bottom:-5px;left:-5px;cursor:sw-resize;}
+.rh.bc{bottom:-5px;left:calc(50% - 5px);cursor:s-resize;}.rh.br{bottom:-5px;right:-5px;cursor:se-resize;}
+/* CONTEXT MENU */
+.deco-ctx{position:fixed;background:#1e293b;border:1px solid rgba(255,255,255,.13);border-radius:9px;padding:4px 0;min-width:220px;z-index:99999;box-shadow:0 10px 40px rgba(0,0,0,.7);display:none;}
+.deco-ctx.open{display:block;}
+.deco-ctx-title{padding:6px 14px 4px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.deco-ctx-item{padding:8px 14px;font-size:12.5px;color:#e2e8f0;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .12s;}
+.deco-ctx-item:hover{background:rgba(99,102,241,.2);color:#818cf8;}
+.deco-ctx-item.danger{color:#ef4444;}.deco-ctx-item.danger:hover{background:rgba(239,68,68,.15);}
+.deco-ctx-item.dis{color:var(--muted);cursor:default;opacity:.4;pointer-events:none;}
+.deco-ctx-sep{height:1px;background:rgba(255,255,255,.07);margin:3px 0;}
+.ctx-slider{padding:4px 14px 10px;display:flex;align-items:center;gap:8px;}
+.ctx-slider input{flex:1;cursor:pointer;accent-color:var(--accent);}
+.ctx-slider span{font-size:11px;color:var(--muted);min-width:34px;text-align:right;}
+/* FONT TOOLBAR */
+.font-toolbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);margin-bottom:10px;flex-wrap:wrap;}
+.font-toolbar select{background:var(--surface3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:4px 7px;font-size:12px;cursor:pointer;outline:none;}
+.font-toolbar input[type=number]{width:52px;background:var(--surface3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:4px 7px;font-size:12px;}
+.ft-btn{width:28px;height:28px;border:1px solid var(--border);background:var(--surface3);color:var(--dim);border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;font-family:'Inter',sans-serif;transition:all .15s;flex-shrink:0;}
+.ft-btn:hover{background:var(--glow);color:var(--accent2);border-color:var(--border-a);}
+.ft-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.ft-sep{width:1px;height:20px;background:var(--border);margin:0 2px;}
+.ft-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;}
+/* PROJECTS */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;}
+.pcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;cursor:pointer;transition:all .2s;position:relative;}
+.pcard:hover{border-color:var(--border-a);background:var(--surface2);transform:translateY(-2px);}
+.pcard.cur{border-color:var(--accent);}
+.pc-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:5px;}
+.pc-name{font-size:15px;font-weight:600;color:#fff;margin-bottom:3px;}.pc-desc{font-size:12px;color:var(--muted);margin-bottom:10px;}
+.pc-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
+.pc-date{font-size:11px;color:var(--muted);}.pc-acts{display:flex;gap:5px;}
+.new-pcard{border:2px dashed rgba(99,102,241,.3);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:140px;color:var(--muted);transition:all .2s;}
+.new-pcard:hover{border-color:var(--accent);color:var(--accent2);background:var(--glow);}
+.new-pcard i{font-size:22px;}.new-pcard span{font-size:13px;font-weight:500;}
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:100px;font-size:10.5px;font-weight:600;}
+.badge-a{background:var(--glow);color:var(--accent2);border:1px solid var(--border-a);}
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:1000;align-items:center;justify-content:center;}
+.overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:26px;width:420px;box-shadow:0 25px 60px rgba(0,0,0,.5);}
+.modal h3{font-size:16px;font-weight:700;color:#fff;margin-bottom:5px;}.modal p{font-size:13px;color:var(--dim);margin-bottom:16px;}
+.macts{display:flex;gap:9px;margin-top:18px;justify-content:flex-end;}
+/* COTIS */
+.cotis-table{width:100%;border-collapse:collapse;}
+.cotis-table th{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:7px 10px;text-align:left;border-bottom:1px solid var(--border);}
+.cotis-table td{padding:9px 10px;border-bottom:1px solid var(--border);font-size:12.5px;vertical-align:middle;}
+.cotis-table tr:last-child td{border-bottom:none;}.cotis-table tr:hover td{background:var(--surface2);}
+.progress-bar-bg{height:7px;background:var(--surface3);border-radius:10px;overflow:hidden;min-width:80px;}
+.progress-bar-fill{height:100%;border-radius:10px;background:var(--accent);transition:width .4s;}
+.progress-bar-fill.full{background:var(--ok);}
+.badge-solde{display:inline-flex;padding:2px 8px;border-radius:100px;font-size:10.5px;font-weight:600;}
+.badge-solde.ok{background:rgba(16,185,129,.15);color:var(--ok);border:1px solid rgba(16,185,129,.3);}
+.badge-solde.partial{background:rgba(99,102,241,.12);color:var(--accent2);border:1px solid var(--border-a);}
+.badge-solde.none{background:rgba(239,68,68,.1);color:#fca5a5;border:1px solid rgba(239,68,68,.3);}
+.hist-list{list-style:none;margin-top:5px;}
+.hist-item{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;background:var(--surface2);border-radius:4px;margin-bottom:3px;font-size:11.5px;}
+.hist-amount{font-weight:600;color:var(--ok);}.hist-meta{color:var(--muted);font-size:10.5px;}
+/* WATERMARK */
+.wm-text-el{position:absolute;white-space:nowrap;pointer-events:none;user-select:none;transform-origin:center center;font-family:'Segoe UI',sans-serif;}
+.wm-img-el{position:absolute;pointer-events:none;user-select:none;}
+.wm-img-el img{width:100%;height:100%;object-fit:contain;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:10px;}
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">
+    <div class="brand-row"><div class="brand-ico"><i class="fa-solid fa-graduation-cap"></i></div><div class="brand-name">CertixAfrica</div></div>
+    <div class="brand-sub">Admin Console</div>
+  </div>
+  <div class="proj-zone">
+    <div class="proj-lbl">Projet actif</div>
+    <div class="proj-row">
+      <select id="proj-sel" onchange="switchProject(this.value)"></select>
+      <button class="ico-btn" title="Nouveau projet" onclick="openModal('modal-new')"><i class="fa-solid fa-plus"></i></button>
+      <button class="ico-btn del" title="Supprimer" onclick="deleteCurrentProject()"><i class="fa-solid fa-trash"></i></button>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-lbl">Gestion</div>
+    <button class="mitem active" onclick="goSection('sec-projects',this)"><i class="fa-solid fa-folder-open"></i> Mes Projets</button>
+    <div class="nav-lbl" style="margin-top:6px">Conception</div>
+    <button class="mitem" onclick="goSection('sec-studio',this)"><i class="fa-solid fa-wand-magic-sparkles"></i> Studio Design</button>
+    <button class="mitem" onclick="goSection('sec-struct',this)"><i class="fa-solid fa-building"></i> Organisme</button>
+    <button class="mitem" onclick="goSection('sec-content',this)"><i class="fa-solid fa-file-lines"></i> Formation</button>
+    <div class="nav-lbl" style="margin-top:6px">Export & Suivi</div>
+    <button class="mitem" onclick="goSection('sec-export',this)"><i class="fa-solid fa-users"></i> Participants</button>
+    <button class="mitem" onclick="goSection('sec-cotis',this);renderCotisations()"><i class="fa-solid fa-wallet"></i> Cotisations</button>
+  </nav>
+  <div class="side-foot">
+    <div class="sdot"></div>
+    <div><div class="stime">Sauvegarde auto</div><div id="save-time" style="font-size:11px;color:var(--dim);">—</div></div>
+  </div>
+</aside>
+
+<main>
+  <header>
+    <div class="htitle">CertixAfrica &nbsp;/&nbsp; <span id="hproj">—</span></div>
+    <div class="hacts">
+      <button class="btn btn-ghost" onclick="exportJSON()"><i class="fa-solid fa-download"></i> Exporter</button>
+      <button class="btn btn-accent" id="save-btn" onclick="manualSave()"><i class="fa-solid fa-floppy-disk"></i> Sauvegarder</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- PROJETS -->
+    <div id="sec-projects" class="section active">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+        <div><div style="font-size:18px;font-weight:700;color:#fff;">Mes Projets</div><div style="font-size:13px;color:var(--muted);margin-top:3px;">Gérez vos projets d'attestation indépendants.</div></div>
+        <button class="btn btn-accent" onclick="openModal('modal-new')"><i class="fa-solid fa-plus"></i> Nouveau projet</button>
+      </div>
+      <div class="pgrid" id="pgrid"></div>
+    </div>
+
+    <!-- STUDIO -->
+    <div id="sec-studio" class="section">
+
+      <!-- ARRIERE-PLAN -->
+      <div class="card">
+        <div class="ch">
+          <div class="cico" style="background:rgba(168,85,247,.15);border-color:rgba(168,85,247,.4);"><i class="fa-solid fa-image" style="color:#c084fc;"></i></div>
+          <div><div class="ctitle">Arrière-plan</div><div class="csub">Image de fond — peut être placée derrière ou devant le texte</div></div>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span id="bg-fname" style="font-size:11px;color:var(--muted);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Aucun fond</span>
+            <button class="btn btn-ghost" onclick="triggerBgBrowse()" style="font-size:12px;"><i class="fa-solid fa-folder-open"></i> Parcourir…</button>
+            <button class="btn btn-ghost" id="bg-clear-btn" onclick="clearBg()" style="display:none;color:var(--err);border-color:rgba(239,68,68,.35);font-size:12px;"><i class="fa-solid fa-xmark"></i> Retirer</button>
+            <input type="file" id="file-bg" accept="image/*" style="display:none" onchange="loadBg(this)">
+          </div>
+        </div>
+        <div id="bg-opts" style="display:none;gap:14px;align-items:center;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <label style="text-transform:none;letter-spacing:0;font-size:12px;color:var(--dim);margin:0;">Opacité</label>
+            <input type="range" id="bg-opacity" min="5" max="100" value="100" oninput="applyBgStyle()" style="width:100px;cursor:pointer;">
+            <span id="bg-opacity-val" style="font-size:11px;min-width:32px;color:var(--muted);">100%</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;">
+            <label style="text-transform:none;letter-spacing:0;font-size:12px;color:var(--dim);margin:0;">Ajustement</label>
+            <select id="bg-size" onchange="applyBgStyle()" style="background:var(--surface3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:4px 8px;font-size:12px;cursor:pointer;outline:none;">
+              <option value="cover">Couvrir</option><option value="contain">Contenir</option>
+              <option value="100% 100%">Étirer</option><option value="auto">Taille réelle</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;">
+            <label style="text-transform:none;letter-spacing:0;font-size:12px;color:var(--dim);margin:0;">Position</label>
+            <select id="bg-layer" onchange="applyBgStyle()" style="background:var(--surface3);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:4px 8px;font-size:12px;cursor:pointer;outline:none;">
+              <option value="1">Sous le texte</option>
+              <option value="3">Devant le texte</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- IMAGES DECO -->
+      <div class="card">
+        <div class="ch">
+          <div class="cico"><i class="fa-solid fa-photo-film"></i></div>
+          <div><div class="ctitle">Images & Décorations</div><div class="csub">Logo, cachet, signature — <span id="deco-count" style="color:var(--accent2);font-weight:700;">0/10</span> images</div></div>
+          <div style="margin-left:auto;display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-ghost" onclick="triggerDecoBrowse()" style="font-size:12px;"><i class="fa-solid fa-folder-open"></i> Parcourir…</button>
+            <button class="btn btn-accent" id="btn-add-deco" onclick="addDeco()" style="font-size:12px;"><i class="fa-solid fa-square-plus"></i> Insérer</button>
+            <button class="btn btn-ghost" id="btn-del-img" onclick="delSelectedDeco()" style="display:none;border-color:rgba(239,68,68,.4);color:#ef4444;font-size:12px;"><i class="fa-solid fa-trash"></i> Supprimer</button>
+            <input type="file" id="file-img" accept="image/*" style="display:none" onchange="previewDecoFile(this)">
+          </div>
+        </div>
+        <div id="deco-pending" style="display:none;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);padding:8px 12px;margin-bottom:8px;">
+          <img id="deco-thumb" src="" style="width:44px;height:44px;object-fit:contain;border-radius:4px;border:1px solid var(--border);background:#fff;">
+          <div style="flex:1;min-width:0;">
+            <div id="deco-fname" style="font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</div>
+            <div id="deco-fsize" style="font-size:10.5px;color:var(--muted);">—</div>
+          </div>
+          <button class="btn btn-accent" onclick="addDeco()" style="font-size:12px;"><i class="fa-solid fa-plus"></i> Insérer</button>
+          <button class="btn btn-ghost" onclick="cancelDecoPending()" style="color:var(--err);border-color:rgba(239,68,68,.3);font-size:12px;"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.7;">
+          <i class="fa-solid fa-circle-info" style="color:var(--accent2);margin-right:4px;"></i>
+          Cliquez sur une image pour la sélectionner · <strong>Clic droit</strong> : calque (avant/arrière plan, derrière le texte, derrière l'arrière-plan), opacité, dupliquer, supprimer · <strong>Suppr.</strong> pour effacer
+        </div>
+      </div>
+
+      <!-- FILIGRANE -->
+      <div class="card">
+        <div class="ch">
+          <div class="cico" style="background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35);"><i class="fa-solid fa-droplet" style="color:#34d399;"></i></div>
+          <div><div class="ctitle">Filigrane (Watermark)</div><div class="csub">Texte ou image en surimpression sur l'attestation</div></div>
+          <div style="margin-left:auto;display:flex;gap:8px;">
+            <button class="btn btn-ghost" id="wm-clear-btn" onclick="clearWatermark()" style="display:none;color:var(--err);border-color:rgba(239,68,68,.35);font-size:11.5px;"><i class="fa-solid fa-xmark"></i> Retirer le filigrane</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:14px;">
+          <button id="wm-tab-text" class="btn btn-accent" style="font-size:11.5px;padding:5px 14px;" onclick="switchWmTab('text')"><i class="fa-solid fa-font"></i> Texte</button>
+          <button id="wm-tab-img" class="btn btn-ghost" style="font-size:11.5px;padding:5px 14px;" onclick="switchWmTab('img')"><i class="fa-solid fa-image"></i> Image</button>
+        </div>
+        <!-- TEXTE -->
+        <div id="wm-text-panel">
+          <div style="display:grid;grid-template-columns:1fr 80px 80px;gap:10px;margin-bottom:10px;">
+            <div class="fg" style="margin:0"><label>Texte du filigrane</label><input type="text" id="wm-text" placeholder="CONFIDENTIEL" oninput="applyWatermark()"></div>
+            <div class="fg" style="margin:0"><label>Taille (px)</label><input type="number" id="wm-size" value="80" min="12" max="400" oninput="applyWatermark()"></div>
+            <div class="fg" style="margin:0"><label>Couleur</label><input type="color" id="wm-color" value="#b0b0b0" onchange="applyWatermark()" style="height:36px;width:100%;border:1px solid var(--border);border-radius:var(--rs);cursor:pointer;padding:2px;background:var(--surface2);"></div>
+          </div>
+          <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label style="text-transform:none;letter-spacing:0;font-size:12px;color:var(--dim);margin:0;">Opacité</label>
+              <input type="range" id="wm-opacity" min="3" max="100" value="18" oninput="document.getElementById('wm-opacity-val').textContent=this.value+'%';applyWatermark()" style="width:90px;cursor:pointer;">
+              <span id="wm-opacity-val" style="font-size:11px;color:var(--muted);min-width:32px;">18%</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label style="text-transform:none;letter-spacing:0;font-size:12px;color:var(--dim);margin:0;">Rotation</label>
+              <input type="range" id="wm-rotate" min="-90" max="90" value="-30" oninput="document.getElementById('wm-rotate-val').textContent=this.value+'°';applyWatermark()" style="width:90px;cursor:pointer;">
+              <span id="wm-rotate-val" style="font-size:11px;color:var(--muted);min-width:32px;">-30°</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label style="text-transform:none;letter-spacing:0;font-size:12px;color:var(--dim);margin:0;">Répéter</label>
+              <input type="checkbox" id="wm-repeat" checked onchange="applyWatermark()">
+            </div>
+            <button class="btn btn-ok" style="font-size:12px;padding:6px 14px;" onclick="applyWatermark()"><i class="fa-solid fa-eye"></i> Aperçu</button>
+          </div>
+        </div>
+        <!-- IMAGE WM -->
+        <div id="wm-img-panel" style="display:none;">
+          <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px;">
+            <div><label style="margin-bottom:4px;">Image filigrane</label><button class="btn btn-ghost" onclick="document.getElementById('wm-img-file').click()" style="font-size:12px;"><i class="fa-solid fa-folder-open"></i> Choisir…</button><input type="file" id="wm-img-file" accept="image/*" style="display:none" onchange="loadWmImage(this)"></div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label style="text-transform:none;letter-spacing:0;font-size:12px;color:var(--dim);margin:0;">Opacité</label>
+              <input type="range" id="wm-img-opacity" min="3" max="100" value="15" oninput="document.getElementById('wm-img-opacity-val').textContent=this.value+'%';applyWmImage()" style="width:90px;cursor:pointer;">
+              <span id="wm-img-opacity-val" style="font-size:11px;color:var(--muted);min-width:32px;">15%</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label style="text-transform:none;letter-spacing:0;font-size:12px;color:var(--dim);margin:0;">Taille %</label>
+              <input type="range" id="wm-img-size" min="10" max="150" value="60" oninput="document.getElementById('wm-img-size-val').textContent=this.value+'%';applyWmImage()" style="width:80px;cursor:pointer;">
+              <span id="wm-img-size-val" style="font-size:11px;color:var(--muted);min-width:32px;">60%</span>
+            </div>
+          </div>
+          <div id="wm-img-preview" style="display:none;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);padding:8px 12px;margin-bottom:10px;">
+            <img id="wm-img-thumb" src="" style="width:48px;height:48px;object-fit:contain;border-radius:4px;background:#fff;border:1px solid var(--border);">
+            <span id="wm-img-name" style="font-size:12px;color:var(--dim);">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BORDURE -->
+      <div class="card">
+        <div class="ch" style="margin-bottom:0;padding-bottom:0;border-bottom:none;">
+          <div class="cico"><i class="fa-solid fa-border-style"></i></div>
+          <div><div class="ctitle">Bordure décorative</div><div class="csub">Encadrement double filet classique</div></div>
+          <div style="margin-left:auto;">
+            <div class="toggle-g">
+              <input type="radio" name="border" id="b-off" value="false" class="tog-in" checked onchange="saveFresh()"><label for="b-off" class="tog-lbl">Sans</label>
+              <input type="radio" name="border" id="b-on" value="true" class="tog-in" onchange="saveFresh()"><label for="b-on" class="tog-lbl">Avec bordure</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FONT TOOLBAR -->
+      <div class="card">
+        <div class="ch" style="margin-bottom:10px;padding-bottom:10px;"><div class="cico"><i class="fa-solid fa-font"></i></div><div><div class="ctitle">Mise en forme du texte</div><div class="csub">Sélectionnez du texte dans l'aperçu puis appliquez</div></div></div>
+        <div class="font-toolbar">
+          <span class="ft-lbl">Police</span>
+          <select id="ft-font" onchange="applyFont()">
+            <option value="'Segoe UI',sans-serif">Segoe UI</option>
+            <option value="'Playfair Display',Georgia,serif">Playfair Display</option>
+            <option value="Georgia,serif">Georgia</option>
+            <option value="Arial,sans-serif">Arial</option>
+            <option value="'Times New Roman',serif">Times New Roman</option>
+            <option value="'Courier New',monospace">Courier New</option>
+          </select>
+          <span class="ft-sep"></span>
+          <span class="ft-lbl">Taille</span>
+          <input type="number" id="ft-size" value="16" min="6" max="120" onchange="applyFontSize()" style="width:52px">
+          <button class="ft-btn" onclick="changeFontSize(-2)"><i class="fa-solid fa-minus"></i></button>
+          <button class="ft-btn" onclick="changeFontSize(2)"><i class="fa-solid fa-plus"></i></button>
+          <span class="ft-sep"></span>
+          <button class="ft-btn" id="ft-bold" onclick="applyCmd('bold')"><b>G</b></button>
+          <button class="ft-btn" id="ft-italic" onclick="applyCmd('italic')"><i>I</i></button>
+          <button class="ft-btn" id="ft-underline" onclick="applyCmd('underline')"><u>S</u></button>
+          <span class="ft-sep"></span>
+          <button class="ft-btn" onclick="applyAlign('left')"><i class="fa-solid fa-align-left"></i></button>
+          <button class="ft-btn" onclick="applyAlign('center')"><i class="fa-solid fa-align-center"></i></button>
+          <button class="ft-btn" onclick="applyAlign('right')"><i class="fa-solid fa-align-right"></i></button>
+          <span class="ft-sep"></span>
+          <input type="color" id="ft-color" value="#1e293b" onchange="applyColor()" style="width:32px;height:28px;border:1px solid var(--border);border-radius:4px;cursor:pointer;padding:2px;">
+        </div>
+      </div>
+
+      <!-- PREVIEW -->
+      <div class="prev-wrap">
+        <div class="prev-head">
+          <div class="prev-lbl"><div class="ldot"></div> Aperçu temps réel</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);">Zoom :
+            <select id="zoom-sel" onchange="applyZoom(this.value)">
+              <option value="0.3">30%</option><option value="0.4" selected>40%</option>
+              <option value="0.55">55%</option><option value="0.7">70%</option>
+            </select>
+          </div>
+        </div>
+        <div class="prev-inner">
+          <div id="scale-wrap" style="transform:scale(0.4);transform-origin:top center;height:320px;">
+            <div id="certif" class="cert">
+              <div id="cert-bg"></div>
+              <div id="deco-layer"></div>
+              <div id="wm-layer"></div>
+              <div class="sinfo" contenteditable="true"><div class="sname" id="p-sname">—</div><div id="p-saddr">—</div></div>
+              <h1 id="p-title" contenteditable="true">Attestation</h1>
+              <div class="cbody" contenteditable="true">
+                <p>Je soussigné(e), <span id="p-mgr" class="hl">—</span>, agissant en qualité de <span id="p-role" class="hl">—</span>, au sein de <span id="p-co" class="hl">—</span>,</p>
+                <p>Atteste que :</p>
+                <p>M./Mme : <span id="p-pname" class="hl" style="font-size:1.25rem;border-bottom:1px dashed #334155;">[Prénom Nom]</span></p>
+                <p>Né(e) le : <span id="p-pbirth" class="hl">[Date]</span></p>
+                <p>A suivi avec succès la formation intitulée :</p>
+                <p style="text-align:center;margin:6px 0;"><strong id="p-etitle" style="font-size:1.3rem;font-style:italic;">—</strong></p>
+                <p>Du <span id="p-sd" class="hl">—</span> au <span id="p-ed" class="hl">—</span>, durée : <span id="p-dur" class="hl">—</span> h, à <span id="p-loc" class="hl">—</span>.</p>
+                <p>Thèmes abordés :</p>
+                <ul id="p-themes" class="themes"></ul>
+                <p>La présente attestation est délivrée pour servir et valoir ce que de droit.</p>
+              </div>
+              <div class="cfooter" contenteditable="true">
+                <div>Fait à <span id="p-city" class="hl">—</span>, le <span id="p-date" class="hl">—</span></div>
+                <div class="sigarea">
+                  <p style="text-decoration:underline;margin-bottom:5px;">Signature & cachet</p>
+                  <p><strong id="p-mfooter">—</strong></p>
+                  <p style="font-size:.9rem;color:#64748b;" id="p-rfooter">—</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORGANISME -->
+    <div id="sec-struct" class="section">
+      <div class="card">
+        <div class="ch"><div class="cico"><i class="fa-solid fa-building"></i></div><div><div class="ctitle">Informations de l'organisme</div></div></div>
+        <div class="g2">
+          <div class="fg"><label>Nom de la structure</label><input type="text" id="cfg-sname" oninput="saveFresh()"></div>
+          <div class="fg"><label>Adresse</label><input type="text" id="cfg-saddr" oninput="saveFresh()"></div>
+        </div>
+        <div class="fg"><label>Titre de l'attestation</label><input type="text" id="cfg-title" oninput="saveFresh()"></div>
+        <div class="divider"></div>
+        <div class="g2">
+          <div class="fg"><label>Nom du signataire</label><input type="text" id="cfg-mgr" oninput="saveFresh()"></div>
+          <div class="fg"><label>Fonction</label><input type="text" id="cfg-role" oninput="saveFresh()"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMATION -->
+    <div id="sec-content" class="section">
+      <div class="card">
+        <div class="ch"><div class="cico"><i class="fa-solid fa-chalkboard-teacher"></i></div><div><div class="ctitle">Contenu de la formation</div></div></div>
+        <div class="g2">
+          <div class="fg"><label>Entreprise bénéficiaire</label><input type="text" id="cfg-co" oninput="saveFresh()"></div>
+          <div class="fg"><label>Intitulé de la formation</label><input type="text" id="cfg-etitle" oninput="saveFresh()"></div>
+        </div>
+        <div class="g3">
+          <div class="fg"><label>Date début</label><input type="date" id="cfg-sd" oninput="saveFresh()"></div>
+          <div class="fg"><label>Date fin</label><input type="date" id="cfg-ed" oninput="saveFresh()"></div>
+          <div class="fg"><label>Durée (h)</label><input type="number" id="cfg-dur" oninput="saveFresh()"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>Lieu</label><input type="text" id="cfg-loc" oninput="saveFresh()"></div>
+          <div class="fg"><label>Ville de signature</label><input type="text" id="cfg-city" oninput="saveFresh()"></div>
+        </div>
+        <div class="fg"><label>Date de signature</label><input type="date" id="cfg-sigdate" oninput="saveFresh()"></div>
+        <div class="divider"></div>
+        <div class="g3">
+          <div class="fg"><label>Thème 1</label><input type="text" id="cfg-t1" oninput="saveFresh()"></div>
+          <div class="fg"><label>Thème 2</label><input type="text" id="cfg-t2" oninput="saveFresh()"></div>
+          <div class="fg"><label>Thème 3</label><input type="text" id="cfg-t3" oninput="saveFresh()"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARTICIPANTS -->
+    <div id="sec-export" class="section">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="ch"><div class="cico"><i class="fa-solid fa-user-plus"></i></div><div><div class="ctitle">Ajouter un participant</div><div class="csub">Identifiants pour la connexion à l'espace participant</div></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr auto;gap:10px;align-items:end;">
+          <div class="fg" style="margin:0"><label>Nom complet</label><input type="text" id="new-name" placeholder="Alice Martin"></div>
+          <div class="fg" style="margin:0"><label>Email</label><input type="email" id="new-email" placeholder="alice@mail.com"></div>
+          <div class="fg" style="margin:0"><label>Date de naissance</label><input type="date" id="new-birth"></div>
+          <div class="fg" style="margin:0"><label>Téléphone (login)</label><input type="tel" id="new-phone" placeholder="+226 XX XX XX XX"></div>
+          <div class="fg" style="margin:0"><label>Mot de passe</label><input type="text" id="new-pass" placeholder="Min. 6 caractères"></div>
+          <button class="btn btn-accent" onclick="addParticipant()" style="height:36px;"><i class="fa-solid fa-plus"></i></button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <div class="cico"><i class="fa-solid fa-users"></i></div>
+          <div><div class="ctitle">Participants</div><div class="csub"><span id="total-count">0</span> total — <span id="allowed-count" style="color:var(--ok);">0</span> autorisés — <span id="blocked-count" style="color:var(--err);">0</span> bloqués</div></div>
+          <div style="margin-left:auto;display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;" onclick="allowAll()"><i class="fa-solid fa-unlock"></i> Tout autoriser</button>
+            <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;color:var(--err);border-color:rgba(239,68,68,.3);" onclick="blockAll()"><i class="fa-solid fa-ban"></i> Tout bloquer</button>
+            <button class="btn btn-ok" style="font-size:11px;padding:5px 10px;" onclick="genPDFs()"><i class="fa-solid fa-file-pdf"></i> PDF (<span id="sel-count2">0</span>)</button>
+          </div>
+        </div>
+        <div style="position:relative;margin-bottom:12px;">
+          <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;"></i>
+          <input type="text" id="part-search" placeholder="Rechercher…" oninput="renderParts()" style="padding-left:32px;background:var(--surface2);">
+        </div>
+        <div style="display:grid;grid-template-columns:32px 36px 1fr 140px 130px 110px 120px 90px;gap:0;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs) var(--rs) 0 0;padding:8px 12px;align-items:center;">
+          <div><input type="checkbox" id="chk-all" checked onchange="toggleAll()" style="margin:0;"></div>
+          <div></div>
+          <div style="font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;">Participant</div>
+          <div style="font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;">Téléphone</div>
+          <div style="font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;">Naissance</div>
+          <div style="font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;">Compte</div>
+          <div style="font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;">Téléchargement</div>
+          <div style="font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;">Actions</div>
+        </div>
+        <div id="plist-table" style="border:1px solid var(--border);border-top:none;border-radius:0 0 var(--rs) var(--rs);max-height:420px;overflow-y:auto;"></div>
+        <ul id="plist" style="display:none;"></ul>
+      </div>
+    </div>
+
+    <!-- COTISATIONS -->
+    <div id="sec-cotis" class="section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+        <div><div style="font-size:18px;font-weight:700;color:#fff;">Cotisations</div><div style="font-size:13px;color:var(--muted);margin-top:3px;">Suivez les paiements et enregistrez des versements.</div></div>
+      </div>
+      <div class="card" style="margin-bottom:18px;">
+        <div class="ch"><div class="cico"><i class="fa-solid fa-tags"></i></div><div><div class="ctitle">Tarif de participation</div><div class="csub">Frais à régler par chaque participant</div></div></div>
+        <div style="display:flex;align-items:flex-end;gap:12px;">
+          <div class="fg" style="margin:0;flex:1;max-width:260px;"><label>Montant total (FCFA)</label><input type="number" id="cotis-tarif" placeholder="ex: 50000" min="0" oninput="saveTarif()"></div>
+          <div id="tarif-saved" style="font-size:12px;color:var(--ok);padding-bottom:9px;display:none;"><i class="fa-solid fa-check"></i> Enregistré</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="cico"><i class="fa-solid fa-list-check"></i></div><div><div class="ctitle">Suivi par participant</div><div class="csub">Versements et solde restant</div></div></div>
+        <div id="cotis-table-wrap"><div style="padding:24px;text-align:center;color:var(--muted);">Aucun participant.</div></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- MODALS -->
+<div class="overlay" id="modal-new">
+  <div class="modal">
+    <h3><i class="fa-solid fa-folder-plus" style="color:var(--accent2);margin-right:8px"></i>Nouveau projet</h3>
+    <p>Chaque projet a ses propres participants, paramètres et décorations.</p>
+    <div class="fg"><label>Nom du projet</label><input type="text" id="new-pname" placeholder="Formation Juin 2026" onkeydown="if(event.key==='Enter')confirmNew()"></div>
+    <div class="fg"><label>Description (optionnel)</label><input type="text" id="new-pdesc" placeholder="Courte description"></div>
+    <div class="macts"><button class="btn btn-ghost" onclick="closeModal('modal-new')">Annuler</button><button class="btn btn-accent" onclick="confirmNew()"><i class="fa-solid fa-check"></i> Créer</button></div>
+  </div>
+</div>
+<div class="overlay" id="modal-rename">
+  <div class="modal">
+    <h3><i class="fa-solid fa-pencil" style="color:var(--accent2);margin-right:8px"></i>Renommer le projet</h3>
+    <p>Modifiez le nom de ce projet.</p>
+    <div class="fg"><label>Nouveau nom</label><input type="text" id="rename-val" onkeydown="if(event.key==='Enter')confirmRename()"></div>
+    <div class="macts"><button class="btn btn-ghost" onclick="closeModal('modal-rename')">Annuler</button><button class="btn btn-accent" onclick="confirmRename()"><i class="fa-solid fa-check"></i> Valider</button></div>
+  </div>
+</div>
+<div class="overlay" id="modal-versement">
+  <div class="modal" style="width:460px;">
+    <h3><i class="fa-solid fa-money-bill-wave" style="color:var(--ok);margin-right:8px"></i>Enregistrer un versement</h3>
+    <p>Ajoutez un paiement pour <strong id="vers-pname" style="color:#fff"></strong>.</p>
+    <div class="fg"><label>Montant (FCFA)</label><input type="number" id="vers-montant" placeholder="ex: 25000" min="1" onkeydown="if(event.key==='Enter')confirmVersement()"></div>
+    <div class="fg"><label>Date</label><input type="date" id="vers-date"></div>
+    <div class="fg"><label>Note (optionnel)</label><input type="text" id="vers-note" placeholder="Tranche 1…"></div>
+    <div class="macts"><button class="btn btn-ghost" onclick="closeModal('modal-versement')">Annuler</button><button class="btn btn-ok" onclick="confirmVersement()"><i class="fa-solid fa-check"></i> Enregistrer</button></div>
+  </div>
+</div>
+
+<script>
+// ── CONSTANTES ──
+const PK='certixafrica_projects',AK='certixafrica_active',UK='certix_users',CK='certix_cotisations';
+
+// ── ÉTAT ──
+let PID=null,projects={},parts=[],decos=[],bgData=null,wmData=null,renameId=null,selectedDecoId=null;
+
+// ── INIT ──
+window.onload=function(){
+  projects=JSON.parse(localStorage.getItem(PK)||'{}');
+  const saved=localStorage.getItem(AK),ids=Object.keys(projects);
+  if(saved&&projects[saved])PID=saved;
+  else if(ids.length)PID=ids[0];
+  else{newProject('Mon Premier Projet','');return;}
+  loadProject(PID);
+  window.addEventListener('storage',function(e){if(e.key===PK||e.key===AK)refresh();});
+};
+
+// ── PROJETS ──
+function defData(){return{sname:'CertixAfrica',saddr:'Bobo-Dioulasso, Burkina Faso',title:'Attestation de Formation',mgr:'',role:'Responsable Formation',co:'',etitle:'',sd:'',ed:'',dur:'',loc:'',city:'',sigdate:'',t1:'',t2:'',t3:'',border:false,parts:[],decos:[],bgData:null,wmData:null};}
+function newProject(name,desc){const id='p'+Date.now();projects[id]={name:name||'Nouveau Projet',desc:desc||'',created:new Date().toISOString(),data:defData()};PID=id;save();loadProject(id);}
+function loadProject(id){
+  if(!projects[id])return;PID=id;localStorage.setItem(AK,id);
+  const d=projects[id].data;
+  ['sname','saddr','title','mgr','role','co','etitle','sd','ed','dur','loc','city','sigdate','t1','t2','t3'].forEach(k=>setV('cfg-'+k,d[k]));
+  document.getElementById('b-on').checked=d.border===true;
+  document.getElementById('b-off').checked=d.border!==true;
+  parts=d.parts||[];decos=d.decos||[];
+  bgData=null;clearBg(true);if(d.bgData)restoreBg(d.bgData);
+  wmData=null;clearWatermark(true);if(d.wmData)restoreWm(d.wmData);
+  renderProjSel();renderPGrid();renderParts();refresh();
+  document.getElementById('hproj').innerText=projects[id].name;
+}
+function collectData(){return{sname:gv('cfg-sname'),saddr:gv('cfg-saddr'),title:gv('cfg-title'),mgr:gv('cfg-mgr'),role:gv('cfg-role'),co:gv('cfg-co'),etitle:gv('cfg-etitle'),sd:gv('cfg-sd'),ed:gv('cfg-ed'),dur:gv('cfg-dur'),loc:gv('cfg-loc'),city:gv('cfg-city'),sigdate:gv('cfg-sigdate'),t1:gv('cfg-t1'),t2:gv('cfg-t2'),t3:gv('cfg-t3'),border:document.getElementById('b-on').checked,parts,decos,bgData:bgData||null,wmData:wmData||null};}
+function save(){if(!PID)return;projects[PID].data=collectData();localStorage.setItem(PK,JSON.stringify(projects));document.getElementById('save-time').innerText=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+function saveFresh(){save();refresh();}
+function manualSave(){saveFresh();const b=document.getElementById('save-btn');b.innerHTML='<i class="fa-solid fa-check"></i> Sauvegardé !';setTimeout(()=>b.innerHTML='<i class="fa-solid fa-floppy-disk"></i> Sauvegarder',2000);}
+function switchProject(id){if(id&&projects[id])loadProject(id);}
+function deleteCurrentProject(){const ids=Object.keys(projects);if(ids.length<=1){alert('Gardez au moins un projet.');return;}if(!confirm('Supprimer "'+projects[PID].name+'" ?'))return;delete projects[PID];localStorage.setItem(PK,JSON.stringify(projects));PID=Object.keys(projects)[0];loadProject(PID);}
+function deleteProject(id){const ids=Object.keys(projects);if(ids.length<=1){alert('Gardez au moins un projet.');return;}if(!confirm('Supprimer "'+projects[id].name+'" ?'))return;delete projects[id];localStorage.setItem(PK,JSON.stringify(projects));if(id===PID){PID=Object.keys(projects)[0];loadProject(PID);}else{renderProjSel();renderPGrid();}}
+
+// ── UI ──
+function renderProjSel(){const s=document.getElementById('proj-sel');s.innerHTML='';Object.entries(projects).forEach(([id,p])=>{const o=document.createElement('option');o.value=id;o.textContent=p.name;if(id===PID)o.selected=true;s.appendChild(o);});}
+function renderPGrid(){const g=document.getElementById('pgrid');g.innerHTML='';Object.entries(projects).forEach(([id,p])=>{const isCur=id===PID;const date=new Date(p.created).toLocaleDateString('fr-FR');const pc=(p.data.parts||[]).length;const c=document.createElement('div');c.className='pcard'+(isCur?' cur':'');c.innerHTML='<div class="pc-lbl">Projet '+(isCur?'<span class="badge badge-a">Actif</span>':'')+'</div><div class="pc-name">'+esc(p.name)+'</div><div class="pc-desc">'+esc(p.desc||'Aucune description')+'</div><div class="pc-desc"><i class="fa-solid fa-users" style="margin-right:5px"></i>'+pc+' participant(s)</div><div class="pc-foot"><div class="pc-date"><i class="fa-regular fa-calendar" style="margin-right:4px"></i>'+date+'</div><div class="pc-acts"><button class="ico-btn" onclick="event.stopPropagation();openRename(\''+id+'\')"><i class="fa-solid fa-pencil"></i></button><button class="ico-btn del" onclick="event.stopPropagation();deleteProject(\''+id+'\')"><i class="fa-solid fa-trash"></i></button></div></div>';if(!isCur)c.onclick=()=>{loadProject(id);document.getElementById('proj-sel').value=id;};g.appendChild(c);});const nc=document.createElement('div');nc.className='pcard new-pcard';nc.innerHTML='<i class="fa-solid fa-plus"></i><span>Nouveau projet</span>';nc.onclick=()=>openModal('modal-new');g.appendChild(nc);}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.addEventListener('click',e=>{if(e.target.classList.contains('overlay'))e.target.classList.remove('open');});
+function confirmNew(){const n=document.getElementById('new-pname').value.trim();if(!n)return;const desc=document.getElementById('new-pdesc').value.trim();document.getElementById('new-pname').value='';document.getElementById('new-pdesc').value='';closeModal('modal-new');newProject(n,desc);}
+function openRename(id){renameId=id;document.getElementById('rename-val').value=projects[id].name;openModal('modal-rename');setTimeout(()=>document.getElementById('rename-val').focus(),100);}
+function confirmRename(){const n=document.getElementById('rename-val').value.trim();if(!n||!renameId)return;projects[renameId].name=n;localStorage.setItem(PK,JSON.stringify(projects));if(renameId===PID)document.getElementById('hproj').innerText=n;renderProjSel();renderPGrid();closeModal('modal-rename');}
+function goSection(id,el){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.mitem').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.add('active');if(el)el.classList.add('active');}
+function applyZoom(v){const sw=document.getElementById('scale-wrap');sw.style.transform='scale('+v+')';sw.style.height=Math.round(794*parseFloat(v))+'px';}
+function gv(id){const e=document.getElementById(id);return e?e.value:'';}
+function setV(id,v){const e=document.getElementById(id);if(e)e.value=v||'';}
+function fmt(s){return s?new Date(s).toLocaleDateString('fr-FR'):'—';}
+
+// ── REFRESH ──
+function refresh(){
+  const d=collectData();
+  const st=(id,v)=>{const e=document.getElementById(id);if(e)e.innerText=v;};
+  st('p-sname',d.sname||'—');st('p-saddr',d.saddr||'—');st('p-title',d.title||'Attestation');
+  st('p-mgr',d.mgr||'—');st('p-role',d.role||'—');st('p-co',d.co||'—');
+  document.getElementById('p-etitle').innerText=d.etitle?'« '+d.etitle+' »':'—';
+  st('p-dur',d.dur||'—');st('p-loc',d.loc||'—');st('p-city',d.city||'—');
+  st('p-mfooter',d.mgr||'—');st('p-rfooter',d.role||'—');
+  st('p-sd',d.sd?fmt(d.sd):'—');st('p-ed',d.ed?fmt(d.ed):'—');st('p-date',d.sigdate?fmt(d.sigdate):'—');
+  const th=document.getElementById('p-themes');th.innerHTML='';
+  [d.t1,d.t2,d.t3].filter(Boolean).forEach(t=>{const li=document.createElement('li');li.innerText=t;th.appendChild(li);});
+  document.getElementById('certif').classList.toggle('has-border',d.border===true);
+  if(bgData)applyBgStyle();
+  renderDecos();
+  renderWatermark();
+}
+
+// ── BACKGROUND ──
+function triggerBgBrowse(){document.getElementById('file-bg').click();}
+function loadBg(input){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{bgData={src:e.target.result,opacity:100,size:'cover',layer:'1',name:f.name};applyBgStyle();document.getElementById('bg-fname').textContent=f.name;document.getElementById('bg-clear-btn').style.display='';document.getElementById('bg-opts').style.display='flex';input.value='';saveFresh();};r.readAsDataURL(f);}
+function applyBgStyle(){
+  const el=document.getElementById('cert-bg');if(!bgData||!bgData.src){if(el)el.style.backgroundImage='none';return;}
+  const op=parseInt(document.getElementById('bg-opacity')?.value??bgData.opacity??100);
+  const sz=document.getElementById('bg-size')?.value??bgData.size??'cover';
+  const ly=document.getElementById('bg-layer')?.value??bgData.layer??'1';
+  const opV=document.getElementById('bg-opacity-val');if(opV)opV.textContent=op+'%';
+  bgData.opacity=op;bgData.size=sz;bgData.layer=ly;
+  el.style.backgroundImage='url('+bgData.src+')';
+  el.style.backgroundSize=sz;el.style.backgroundPosition='center';el.style.backgroundRepeat='no-repeat';
+  el.style.opacity=op/100;el.style.zIndex=ly;
+}
+function clearBg(silent){bgData=null;const el=document.getElementById('cert-bg');if(el)el.style.backgroundImage='none';document.getElementById('bg-fname').textContent='Aucun fond';document.getElementById('bg-clear-btn').style.display='none';document.getElementById('bg-opts').style.display='none';if(!silent)saveFresh();}
+function restoreBg(d){if(!d||!d.src)return;bgData=d;document.getElementById('bg-fname').textContent=d.name||'Fond chargé';document.getElementById('bg-clear-btn').style.display='';document.getElementById('bg-opts').style.display='flex';if(document.getElementById('bg-opacity'))document.getElementById('bg-opacity').value=d.opacity??100;if(document.getElementById('bg-size'))document.getElementById('bg-size').value=d.size??'cover';if(document.getElementById('bg-layer'))document.getElementById('bg-layer').value=d.layer??'1';applyBgStyle();}
+
+// ── DÉCORATIONS ──
+function triggerDecoBrowse(){document.getElementById('file-img').click();}
+function previewDecoFile(input){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{document.getElementById('deco-thumb').src=e.target.result;document.getElementById('deco-fname').textContent=f.name;document.getElementById('deco-fsize').textContent=(f.size/1024).toFixed(1)+' Ko — '+f.type;document.getElementById('deco-pending').style.display='flex';};r.readAsDataURL(f);}
+function cancelDecoPending(){document.getElementById('deco-pending').style.display='none';document.getElementById('deco-thumb').src='';document.getElementById('file-img').value='';}
+function addDeco(){
+  const thumb=document.getElementById('deco-thumb').src;
+  if(!thumb||thumb===window.location.href){triggerDecoBrowse();return;}
+  if(decos.length>=10){alert('Maximum 10 images atteint. Supprimez une image avant d\'en ajouter une nouvelle.');return;}
+  const maxZ=decos.length?Math.max(...decos.map(d=>d.zIndex||5)):5;
+  decos.push({id:'d'+Date.now(),src:thumb,top:20,left:20,w:150,h:150,zIndex:maxZ+1,opacity:100});
+  cancelDecoPending();saveFresh();
+}
+function updateDecoCount(){const n=decos.length;const el=document.getElementById('deco-count');if(el)el.textContent=n+'/10';const btn=document.getElementById('btn-add-deco');if(btn)btn.disabled=n>=10;}
+function renderDecos(){
+  const layer=document.getElementById('deco-layer');layer.innerHTML='';
+  [...decos].sort((a,b)=>(a.zIndex||5)-(b.zIndex||5)).forEach(deco=>{
+    const div=document.createElement('div');
+    div.className='deco'+(selectedDecoId===deco.id?' selected':'');
+    div.id=deco.id;
+    div.style.cssText='top:'+deco.top+'px;left:'+deco.left+'px;width:'+deco.w+'px;height:'+(deco.h||deco.w)+'px;pointer-events:auto;z-index:'+(deco.zIndex||5)+';opacity:'+((deco.opacity??100)/100)+';position:absolute;';
+    ['tl','tc','tr','ml','mr','bl','bc','br'].forEach(pos=>{const h=document.createElement('div');h.className='rh '+pos;h.addEventListener('mousedown',ev=>{ev.stopPropagation();ev.preventDefault();startResize(ev,deco,div,pos);});div.appendChild(h);});
+    const img=document.createElement('img');img.src=deco.src;img.alt='';div.appendChild(img);
+    div.addEventListener('mousedown',ev=>{if(ev.target.classList.contains('rh'))return;ev.preventDefault();selectDeco(deco.id);startDrag(ev,deco,div);});
+    div.addEventListener('contextmenu',ev=>{ev.preventDefault();ev.stopPropagation();selectDeco(deco.id);showDecoCtx(ev.clientX,ev.clientY,deco.id);});
+    layer.appendChild(div);
+  });
+  updateDecoCount();
+}
+function selectDeco(id){
+  selectedDecoId=id;
+  document.querySelectorAll('.deco').forEach(d=>d.classList.toggle('selected',d.id===id));
+  const btn=document.getElementById('btn-del-img');
+  if(btn)btn.style.display=id?'inline-flex':'none';
+}
+function delSelectedDeco(){
+  if(!selectedDecoId)return;
+  decos=decos.filter(x=>x.id!==selectedDecoId);
+  selectedDecoId=null;
+  const btn=document.getElementById('btn-del-img');if(btn)btn.style.display='none';
+  saveFresh();
+}
+document.addEventListener('keydown',ev=>{
+  if((ev.key==='Delete'||ev.key==='Backspace')&&selectedDecoId){
+    const t=document.activeElement.tagName;
+    if(t==='INPUT'||t==='TEXTAREA'||document.activeElement.contentEditable==='true')return;
+    delSelectedDeco();
+  }
+});
+document.addEventListener('mousedown',ev=>{
+  const layer=document.getElementById('deco-layer');
+  if(layer&&!layer.contains(ev.target)&&!document.getElementById('deco-ctx-menu')?.contains(ev.target)){selectDeco(null);hideDecoCtx();}
+});
+function startDrag(ev,deco,div){
+  const cr=document.getElementById('certif').getBoundingClientRect();
+  const zoom=parseFloat(document.getElementById('zoom-sel').value)||0.4;
+  const sx=(ev.clientX-div.getBoundingClientRect().left)/zoom;
+  const sy=(ev.clientY-div.getBoundingClientRect().top)/zoom;
+  function mm(e){deco.left=(e.clientX-cr.left)/zoom-sx;deco.top=(e.clientY-cr.top)/zoom-sy;div.style.left=deco.left+'px';div.style.top=deco.top+'px';}
+  document.addEventListener('mousemove',mm);
+  document.onmouseup=function(){document.removeEventListener('mousemove',mm);document.onmouseup=null;saveFresh();};
+}
+function startResize(ev,deco,div,handle){
+  const zoom=parseFloat(document.getElementById('zoom-sel').value)||0.4;
+  const sx=ev.clientX,sy=ev.clientY,oW=deco.w,oH=deco.h||deco.w,oL=deco.left,oT=deco.top;
+  function mm(e){
+    const dx=(e.clientX-sx)/zoom,dy=(e.clientY-sy)/zoom;
+    let nw=oW,nh=oH,nl=oL,nt=oT;
+    if(handle.includes('r'))nw=Math.max(20,oW+dx);
+    if(handle.includes('l')){nw=Math.max(20,oW-dx);nl=oL+(oW-nw);}
+    if(handle.includes('b'))nh=Math.max(20,oH+dy);
+    if(handle.includes('t')){nh=Math.max(20,oH-dy);nt=oT+(oH-nh);}
+    if(handle==='tc'||handle==='bc'){nw=oW;nl=oL;}
+    if(handle==='ml'||handle==='mr'){nh=oH;nt=oT;}
+    deco.w=nw;deco.h=nh;deco.left=nl;deco.top=nt;
+    div.style.width=nw+'px';div.style.height=nh+'px';div.style.left=nl+'px';div.style.top=nt+'px';
+  }
+  document.addEventListener('mousemove',mm);
+  document.onmouseup=function(){document.removeEventListener('mousemove',mm);document.onmouseup=null;saveFresh();};
+}
+
+// ── CONTEXT MENU ──
+function showDecoCtx(x,y,id){
+  hideDecoCtx();
+  const d=decos.find(d=>d.id===id);if(!d)return;
+  const cur=d.zIndex||5;const allZ=decos.map(d=>d.zIndex||5);
+  const maxZ=Math.max(...allZ);
+  const isTop=cur>=maxZ,isAboveText=cur>=3,isBehindText=cur<3,isBehindBg=cur<=0;
+  const menu=document.createElement('div');menu.className='deco-ctx open';menu.id='deco-ctx-menu';
+  const mw=230,mh=340;const lx=(x+mw>window.innerWidth)?x-mw:x;const ly=(y+mh>window.innerHeight)?y-mh:y;
+  menu.style.left=lx+'px';menu.style.top=ly+'px';
+  const dis=c=>c?' dis':'';
+  const clk=(c,fn)=>c?'':' onclick="'+fn+'"';
+  menu.innerHTML=
+    '<div class="deco-ctx-title"><i class="fa-solid fa-layer-group"></i> Position dans les calques</div>'+
+    '<div class="deco-ctx-item'+dis(isTop)+'"'+clk(isTop,"decoToFront('"+id+"')")+'><i class="fa-solid fa-angles-up"></i> Au premier plan</div>'+
+    '<div class="deco-ctx-item'+dis(isTop)+'"'+clk(isTop,"decoUp('"+id+"')")+'><i class="fa-solid fa-angle-up"></i> Monter d\'un niveau</div>'+
+    '<div class="deco-ctx-item'+dis(isBehindText)+'"'+clk(isBehindText,"decoDown('"+id+"')")+'><i class="fa-solid fa-angle-down"></i> Descendre d\'un niveau</div>'+
+    '<div class="deco-ctx-item'+dis(isBehindText)+'"'+clk(isBehindText,"decoToBack('"+id+"')")+'><i class="fa-solid fa-angles-down"></i> Derrière le texte</div>'+
+    '<div class="deco-ctx-item'+dis(isBehindBg)+'"'+clk(isBehindBg,"decoBehindBg('"+id+"')")+'><i class="fa-solid fa-layer-minus"></i> Derrière l\'arrière-plan</div>'+
+    '<div class="deco-ctx-sep"></div>'+
+    '<div class="deco-ctx-title"><i class="fa-solid fa-circle-half-stroke"></i> Opacité — <span id="ctx-op-v">'+(d.opacity??100)+'%</span></div>'+
+    '<div class="ctx-slider"><input type="range" min="5" max="100" value="'+(d.opacity??100)+'" oninput="decoSetOpacity(\''+id+'\',this.value)"><span id="ctx-op-s">'+(d.opacity??100)+'%</span></div>'+
+    '<div class="deco-ctx-sep"></div>'+
+    '<div class="deco-ctx-item" onclick="decoDuplicate(\''+id+'\')"><i class="fa-solid fa-copy"></i> Dupliquer</div>'+
+    '<div class="deco-ctx-sep"></div>'+
+    '<div class="deco-ctx-item danger" onclick="decoDelete(\''+id+'\')"><i class="fa-solid fa-trash"></i> Supprimer cette image</div>';
+  document.body.appendChild(menu);
+  setTimeout(()=>document.addEventListener('mousedown',hideDecoCtxOut),10);
+}
+function hideDecoCtxOut(ev){const m=document.getElementById('deco-ctx-menu');if(m&&!m.contains(ev.target)){hideDecoCtx();document.removeEventListener('mousedown',hideDecoCtxOut);}}
+function hideDecoCtx(){const m=document.getElementById('deco-ctx-menu');if(m)m.remove();}
+function decoToFront(id){const maxZ=Math.max(...decos.map(d=>d.zIndex||5));const d=decos.find(x=>x.id===id);if(d){d.zIndex=maxZ+1;}saveFresh();renderDecos();hideDecoCtx();}
+function decoToBack(id){const d=decos.find(x=>x.id===id);if(d){d.zIndex=2;}saveFresh();renderDecos();hideDecoCtx();}
+function decoBehindBg(id){const d=decos.find(x=>x.id===id);if(d){d.zIndex=0;}saveFresh();renderDecos();hideDecoCtx();}
+function decoUp(id){const d=decos.find(x=>x.id===id);if(d){d.zIndex=(d.zIndex||5)+1;}saveFresh();renderDecos();hideDecoCtx();}
+function decoDown(id){const d=decos.find(x=>x.id===id);if(d){d.zIndex=Math.max(0,(d.zIndex||5)-1);}saveFresh();renderDecos();hideDecoCtx();}
+function decoDuplicate(id){
+  const d=decos.find(x=>x.id===id);if(!d)return;
+  if(decos.length>=10){alert('Maximum 10 images atteint.');hideDecoCtx();return;}
+  const maxZ=Math.max(...decos.map(d=>d.zIndex||5));
+  decos.push({...d,id:'d'+Date.now(),top:d.top+15,left:d.left+15,zIndex:maxZ+1});
+  saveFresh();renderDecos();hideDecoCtx();
+}
+function decoDelete(id){
+  decos=decos.filter(x=>x.id!==id);
+  if(selectedDecoId===id){selectedDecoId=null;const btn=document.getElementById('btn-del-img');if(btn)btn.style.display='none';}
+  saveFresh();renderDecos();hideDecoCtx();
+}
+function decoSetOpacity(id,val){
+  const d=decos.find(x=>x.id===id);if(!d)return;
+  d.opacity=parseInt(val);
+  const el=document.getElementById(id);if(el)el.style.opacity=val/100;
+  const sv=document.getElementById('ctx-op-s');if(sv)sv.textContent=val+'%';
+  const vv=document.getElementById('ctx-op-v');if(vv)vv.textContent=val+'%';
+  save();
+}
+
+// ── FONT TOOLBAR ──
+function applyCmd(cmd){document.execCommand(cmd,false,null);updateFtBtns();}
+function applyFont(){document.execCommand('fontName',false,document.getElementById('ft-font').value);}
+function applyFontSize(){applyFontSizePx(parseInt(document.getElementById('ft-size').value)||16);}
+function changeFontSize(delta){const inp=document.getElementById('ft-size');const nv=Math.max(6,Math.min(120,(parseInt(inp.value)||16)+delta));inp.value=nv;applyFontSizePx(nv);}
+function applyFontSizePx(px){const sel=window.getSelection();if(!sel||sel.rangeCount===0||sel.isCollapsed)return;const range=sel.getRangeAt(0);const span=document.createElement('span');span.style.fontSize=px+'px';try{range.surroundContents(span);}catch(e){const frag=range.extractContents();span.appendChild(frag);range.insertNode(span);}}
+function applyAlign(align){document.execCommand('justify'+align.charAt(0).toUpperCase()+align.slice(1),false,null);}
+function applyColor(){document.execCommand('foreColor',false,document.getElementById('ft-color').value);}
+function updateFtBtns(){['bold','italic','underline'].forEach(cmd=>{const btn=document.getElementById('ft-'+cmd);if(btn)btn.classList.toggle('active',document.queryCommandState(cmd));});}
+document.addEventListener('selectionchange',()=>{updateFtBtns();const sel=window.getSelection();if(sel&&sel.rangeCount&&!sel.isCollapsed){const node=sel.anchorNode;const cert=document.getElementById('certif');if(cert&&cert.contains(node)){const el=sel.anchorNode.parentElement;if(el){const fs=parseFloat(window.getComputedStyle(el).fontSize);if(fs)document.getElementById('ft-size').value=Math.round(fs);}}}});
+
+// ── FILIGRANE ──
+function switchWmTab(tab){
+  document.getElementById('wm-text-panel').style.display=tab==='text'?'block':'none';
+  document.getElementById('wm-img-panel').style.display=tab==='img'?'block':'none';
+  document.getElementById('wm-tab-text').className='btn '+(tab==='text'?'btn-accent':'btn-ghost');
+  document.getElementById('wm-tab-img').className='btn '+(tab==='img'?'btn-accent':'btn-ghost');
+  if(document.getElementById('wm-tab-text'))document.getElementById('wm-tab-text').style.cssText='font-size:11.5px;padding:5px 14px;';
+  if(document.getElementById('wm-tab-img'))document.getElementById('wm-tab-img').style.cssText='font-size:11.5px;padding:5px 14px;';
+}
+function applyWatermark(){
+  const text=document.getElementById('wm-text').value.trim();
+  if(!text)return;
+  const size=parseInt(document.getElementById('wm-size').value)||80;
+  const color=document.getElementById('wm-color').value;
+  const opacity=parseInt(document.getElementById('wm-opacity').value)||18;
+  const rotate=parseInt(document.getElementById('wm-rotate').value)||-30;
+  const repeat=document.getElementById('wm-repeat').checked;
+  wmData={type:'text',text,size,color,opacity,rotate,repeat};
+  renderWatermark();
+  document.getElementById('wm-clear-btn').style.display='';
+  saveFresh();
+}
+function loadWmImage(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const src=e.target.result;
+    document.getElementById('wm-img-thumb').src=src;
+    document.getElementById('wm-img-name').textContent=f.name;
+    document.getElementById('wm-img-preview').style.display='flex';
+    const opacity=parseInt(document.getElementById('wm-img-opacity').value)||15;
+    const sizePct=parseInt(document.getElementById('wm-img-size').value)||60;
+    wmData={type:'image',src,opacity,sizePct,name:f.name};
+    renderWatermark();
+    document.getElementById('wm-clear-btn').style.display='';
+    saveFresh();
+  };
+  r.readAsDataURL(f);
+}
+function applyWmImage(){
+  if(!wmData||wmData.type!=='image')return;
+  wmData.opacity=parseInt(document.getElementById('wm-img-opacity').value)||15;
+  wmData.sizePct=parseInt(document.getElementById('wm-img-size').value)||60;
+  renderWatermark();saveFresh();
+}
+function renderWatermark(){
+  const layer=document.getElementById('wm-layer');layer.innerHTML='';
+  if(!wmData)return;
+  const W=1123,H=794;
+  if(wmData.type==='text'){
+    const op=wmData.opacity/100;
+    const repeat=wmData.repeat;
+    if(repeat){
+      const step=Math.max(wmData.size*3,200);
+      for(let y=-200;y<H+200;y+=step){
+        for(let x=-200;x<W+200;x+=step){
+          const el=document.createElement('div');
+          el.className='wm-text-el';
+          el.textContent=wmData.text;
+          el.style.cssText='left:'+x+'px;top:'+y+'px;font-size:'+wmData.size+'px;color:'+wmData.color+';opacity:'+op+';transform:rotate('+wmData.rotate+'deg);font-weight:700;letter-spacing:4px;';
+          layer.appendChild(el);
+        }
+      }
+    }else{
+      const el=document.createElement('div');
+      el.className='wm-text-el';
+      el.textContent=wmData.text;
+      el.style.cssText='left:50%;top:50%;transform:translate(-50%,-50%) rotate('+wmData.rotate+'deg);font-size:'+wmData.size+'px;color:'+wmData.color+';opacity:'+op+';font-weight:700;letter-spacing:4px;';
+      layer.appendChild(el);
+    }
+  }else if(wmData.type==='image'&&wmData.src){
+    const op=wmData.opacity/100;
+    const sz=(wmData.sizePct/100);
+    const w=Math.round(W*sz),h=Math.round(H*sz);
+    const el=document.createElement('div');
+    el.className='wm-img-el';
+    el.style.cssText='left:'+Math.round((W-w)/2)+'px;top:'+Math.round((H-h)/2)+'px;width:'+w+'px;height:'+h+'px;opacity:'+op+';';
+    const img=document.createElement('img');img.src=wmData.src;img.alt='';
+    el.appendChild(img);layer.appendChild(el);
+  }
+}
+function clearWatermark(silent){
+  wmData=null;
+  const layer=document.getElementById('wm-layer');if(layer)layer.innerHTML='';
+  document.getElementById('wm-clear-btn').style.display='none';
+  if(!silent)saveFresh();
+}
+function restoreWm(d){
+  if(!d)return;wmData=d;
+  if(d.type==='text'){
+    document.getElementById('wm-text').value=d.text||'';
+    document.getElementById('wm-size').value=d.size||80;
+    document.getElementById('wm-color').value=d.color||'#b0b0b0';
+    document.getElementById('wm-opacity').value=d.opacity||18;
+    document.getElementById('wm-rotate').value=d.rotate||-30;
+    document.getElementById('wm-repeat').checked=d.repeat!==false;
+    document.getElementById('wm-opacity-val').textContent=(d.opacity||18)+'%';
+    document.getElementById('wm-rotate-val').textContent=(d.rotate||-30)+'°';
+    switchWmTab('text');
+  }else if(d.type==='image'){
+    document.getElementById('wm-img-opacity').value=d.opacity||15;
+    document.getElementById('wm-img-size').value=d.sizePct||60;
+    document.getElementById('wm-img-opacity-val').textContent=(d.opacity||15)+'%';
+    document.getElementById('wm-img-size-val').textContent=(d.sizePct||60)+'%';
+    if(d.src){document.getElementById('wm-img-thumb').src=d.src;document.getElementById('wm-img-name').textContent=d.name||'—';document.getElementById('wm-img-preview').style.display='flex';}
+    switchWmTab('img');
+  }
+  document.getElementById('wm-clear-btn').style.display='';
+  renderWatermark();
+}
+
+// ── PARTICIPANTS ──
+function getGlobalUsers(){try{return JSON.parse(localStorage.getItem(UK))||[];}catch(e){return[];}}
+function saveGlobalUsers(u){localStorage.setItem(UK,JSON.stringify(u));}
+function simpleHash(s){let h=0;for(let i=0;i<s.length;i++){h=(Math.imul(31,h)+s.charCodeAt(i))|0;}return h.toString(16);}
+function renderParts(){
+  const search=(document.getElementById('part-search')?.value||'').toLowerCase();
+  const tbody=document.getElementById('plist-table');
+  const users=getGlobalUsers();
+  if(!tbody){updCount();return;}
+  tbody.innerHTML='';
+  const filtered=parts.filter(p=>!search||p.name.toLowerCase().includes(search)||(p.email||'').toLowerCase().includes(search)||(p.phone||'').includes(search));
+  if(!filtered.length){tbody.innerHTML='<div style="padding:26px;text-align:center;color:var(--muted);font-size:12.5px;"><i class="fa-solid fa-users" style="display:block;font-size:22px;margin-bottom:8px;opacity:.3;"></i>'+(search?'Aucun résultat.':'Aucun participant. Ajoutez-en ci-dessus.')+'</div>';updCount();return;}
+  filtered.forEach(p=>{
+    const ini=(p.name||'?').split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+    const user=users.find(u=>u.phone&&p.phone&&u.phone.replace(/\s/g,'')=== p.phone.replace(/\s/g,''));
+    const canDl=p.allowDownload!==false;
+    const row=document.createElement('div');row.className='part-row';row.id='row-'+p.id;
+    row.innerHTML=
+      '<div><input type="checkbox"'+(p.sel?' checked':'')+' onchange="toggleSel('+p.id+')" style="margin:0;cursor:pointer;"></div>'+
+      '<div><div class="part-avatar">'+ini+'</div></div>'+
+      '<div style="min-width:0;padding-right:8px;"><div class="part-name">'+esc(p.name)+'</div><div class="part-sub">'+esc(p.email||'—')+'</div></div>'+
+      '<div style="font-size:11.5px;color:var(--dim);">'+esc(p.phone||'—')+'</div>'+
+      '<div style="font-size:11.5px;color:var(--dim);">'+(p.birth?fmt(p.birth):'—')+'</div>'+
+      '<div>'+(user?'<span class="acc-badge acc-yes"><i class="fa-solid fa-circle-check"></i> Actif</span>':'<span class="acc-badge acc-no"><i class="fa-solid fa-circle-xmark"></i> Sans compte</span>')+'</div>'+
+      '<div><label class="dl-toggle"><input type="checkbox"'+(canDl?' checked':'')+' onchange="toggleDownload('+p.id+',this.checked)"><div class="dl-track"></div><span class="dl-toggle-lbl">'+(canDl?'Autorisé':'Bloqué')+'</span></label></div>'+
+      '<div><button class="btn-del" onclick="delPart('+p.id+')" title="Supprimer"><i class="fa-regular fa-trash-can"></i></button></div>';
+    tbody.appendChild(row);
+  });
+  updCount();
+}
+function toggleDownload(id,allowed){const p=parts.find(x=>x.id===id);if(!p)return;p.allowDownload=allowed;if(p.phone){const users=getGlobalUsers();const u=users.find(u=>u.phone&&u.phone.replace(/\s/g,'')=== p.phone.replace(/\s/g,''));if(u){u.allowDownload=allowed;saveGlobalUsers(users);}}saveFresh();const row=document.getElementById('row-'+id);if(row){row.className='part-row';const lbl=row.querySelector('.dl-toggle-lbl');if(lbl)lbl.textContent=allowed?'Autorisé':'Bloqué';}updCount();}
+function allowAll(){parts.forEach(p=>{p.allowDownload=true;});syncDlToUsers();saveFresh();renderParts();}
+function blockAll(){parts.forEach(p=>{p.allowDownload=false;});syncDlToUsers();saveFresh();renderParts();}
+function syncDlToUsers(){const users=getGlobalUsers();parts.forEach(p=>{if(!p.phone)return;const u=users.find(u=>u.phone&&u.phone.replace(/\s/g,'')=== p.phone.replace(/\s/g,''));if(u)u.allowDownload=p.allowDownload!==false;});saveGlobalUsers(users);}
+function addParticipant(){
+  const name=document.getElementById('new-name').value.trim();
+  const email=document.getElementById('new-email').value.trim().toLowerCase();
+  const birth=document.getElementById('new-birth').value;
+  const phone=document.getElementById('new-phone').value.trim().replace(/\s/g,'');
+  const pass=document.getElementById('new-pass').value;
+  if(!name||!email||!birth){alert('Nom, email et date de naissance sont requis.');return;}
+  parts.push({id:Date.now(),name,email,birth,phone:phone||'',sel:true,allowDownload:true});
+  if(phone&&pass){
+    if(pass.length<6){alert('Le mot de passe doit contenir au moins 6 caractères.');return;}
+    const users=getGlobalUsers();const exists=users.find(u=>u.phone.replace(/\s/g,'')=== phone);
+    if(exists){exists.name=name;exists.email=email;exists.birth=birth;exists.passHash=simpleHash(pass);exists.allowDownload=true;}
+    else users.push({phone,passHash:simpleHash(pass),name,email,birth,allowDownload:true});
+    saveGlobalUsers(users);
+  }
+  ['new-name','new-email','new-birth','new-phone','new-pass'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('new-name').focus();
+  saveFresh();renderParts();
+}
+function delPart(id){parts=parts.filter(p=>p.id!==id);saveFresh();renderParts();}
+function toggleSel(id){const p=parts.find(x=>x.id===id);if(p)p.sel=!p.sel;saveFresh();updCount();}
+function toggleAll(){const c=document.getElementById('chk-all').checked;parts.forEach(p=>p.sel=c);saveFresh();renderParts();}
+function updCount(){const total=parts.length;const allowed=parts.filter(p=>p.allowDownload!==false).length;const sel=parts.filter(p=>p.sel).length;const st=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};st('total-count',total);st('allowed-count',allowed);st('blocked-count',total-allowed);st('sel-count',sel);st('sel-count2',sel);}
+
+// ── PDF ──
+function genPDFs(){
+  const list=parts.filter(p=>p.sel);
+  if(!list.length){alert('Sélectionnez au moins un participant.');return;}
+  document.querySelectorAll('.rh').forEach(c=>c.style.setProperty('display','none','important'));
+  document.querySelectorAll('.deco').forEach(c=>c.classList.remove('selected'));
+  if(selectedDecoId){selectedDecoId=null;const btn=document.getElementById('btn-del-img');if(btn)btn.style.display='none';}
+  const el=document.getElementById('certif');
+  const opt={margin:0,image:{type:'jpeg',quality:1.0},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:[297,210],orientation:'landscape'}};
+  list.forEach((p,i)=>{
+    setTimeout(()=>{
+      document.getElementById('p-pname').innerText=p.name;
+      document.getElementById('p-pbirth').innerText=p.birth?fmt(p.birth):'—';
+      opt.filename='Attestation_'+p.name.replace(/ /g,'_')+'.pdf';
+      html2pdf().set(opt).from(el).save().then(()=>{
+        if(i===list.length-1){document.querySelectorAll('.rh').forEach(c=>c.style.removeProperty('display'));refresh();}
+      });
+    },i*1800);
+  });
+}
+
+// ── EXPORT ──
+function exportJSON(){if(!PID)return;const p=projects[PID];const blob=new Blob([JSON.stringify(p,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='CertixAfrica_'+p.name.replace(/ /g,'_')+'.json';a.click();}
+
+// ── COTISATIONS ──
+function getCotisData(){try{return JSON.parse(localStorage.getItem(CK))||{};}catch(e){return{};}}
+function saveCotisData(d){localStorage.setItem(CK,JSON.stringify(d));}
+function getCotisProjet(){if(!PID)return{tarif:0,versements:{}};const all=getCotisData();if(!all[PID])all[PID]={tarif:0,versements:{}};return all[PID];}
+function saveTarif(){const v=parseFloat(document.getElementById('cotis-tarif').value)||0;const all=getCotisData();if(!all[PID])all[PID]={tarif:0,versements:{}};all[PID].tarif=v;saveCotisData(all);const el=document.getElementById('tarif-saved');el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2000);renderCotisations();}
+function renderCotisations(){
+  if(!PID)return;const cd=getCotisProjet();
+  document.getElementById('cotis-tarif').value=cd.tarif||'';
+  const wrap=document.getElementById('cotis-table-wrap');
+  if(!parts.length){wrap.innerHTML='<div style="padding:24px;text-align:center;color:var(--muted);">Aucun participant dans ce projet.</div>';return;}
+  const tarif=parseFloat(cd.tarif)||0;
+  let html='<table class="cotis-table"><thead><tr><th>Participant</th><th>Contact</th><th>Versé (FCFA)</th><th>Reste (FCFA)</th><th>Progression</th><th>Statut</th><th>Action</th></tr></thead><tbody>';
+  parts.forEach(p=>{
+    const vers=(cd.versements[p.id]||[]);
+    const total=vers.reduce((s,v)=>s+(parseFloat(v.montant)||0),0);
+    const reste=Math.max(0,tarif-total);
+    const pct=tarif>0?Math.min(100,Math.round(total/tarif*100)):(total>0?100:0);
+    const st=tarif===0?'none':(reste===0&&tarif>0?'ok':(total>0?'partial':'none'));
+    const stL=st==='ok'?'Soldé':(st==='partial'?'En cours':'Non payé');
+    const ini=p.name.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+    let histHtml='';
+    if(vers.length)histHtml='<ul class="hist-list">'+vers.map((v,i)=>'<li class="hist-item"><span class="hist-amount">+'+Number(v.montant).toLocaleString('fr-FR')+' F</span><span class="hist-meta">'+(v.date?new Date(v.date).toLocaleDateString('fr-FR'):'—')+(v.note?' · '+esc(v.note):'')+'</span><button class="btn-del" onclick="delVersement('+p.id+','+i+')"><i class="fa-regular fa-trash-can"></i></button></li>').join('')+'</ul>';
+    html+='<tr><td><div style="display:flex;align-items:center;gap:8px;"><div class="pava" style="width:27px;height:27px;border-radius:50%;background:var(--glow);border:1px solid var(--border-a);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--accent2);flex-shrink:0;">'+ini+'</div><div><div style="font-size:12.5px;font-weight:500;color:var(--text);">'+esc(p.name)+'</div>'+histHtml+'</div></div></td><td style="color:var(--muted);font-size:11px;">'+(p.phone?esc(p.phone):'—')+'</td><td style="font-weight:600;color:var(--ok);">'+total.toLocaleString('fr-FR')+'</td><td style="color:'+(reste>0?'var(--err)':'var(--ok)')+';font-weight:600;">'+(tarif>0?reste.toLocaleString('fr-FR'):'—')+'</td><td><div class="progress-bar-bg"><div class="progress-bar-fill'+(pct>=100?' full':'')+'" style="width:'+pct+'%"></div></div><div style="font-size:10px;color:var(--muted);margin-top:2px;">'+pct+'%</div></td><td><span class="badge-solde '+st+'">'+stL+'</span></td><td><button class="btn btn-ghost" style="padding:5px 10px;font-size:11px;" onclick="openVersement('+p.id+',\''+esc(p.name)+'\')"><i class="fa-solid fa-plus"></i> Versement</button></td></tr>';
+  });
+  html+='</tbody></table>';wrap.innerHTML=html;
+}
+let versPartId=null;
+function openVersement(pid,pname){versPartId=pid;document.getElementById('vers-pname').textContent=pname;document.getElementById('vers-montant').value='';document.getElementById('vers-note').value='';document.getElementById('vers-date').value=new Date().toISOString().slice(0,10);openModal('modal-versement');setTimeout(()=>document.getElementById('vers-montant').focus(),100);}
+function confirmVersement(){const montant=parseFloat(document.getElementById('vers-montant').value);const date=document.getElementById('vers-date').value;const note=document.getElementById('vers-note').value.trim();if(!montant||montant<=0){alert('Montant invalide.');return;}const all=getCotisData();if(!all[PID])all[PID]={tarif:0,versements:{}};if(!all[PID].versements[versPartId])all[PID].versements[versPartId]=[];all[PID].versements[versPartId].push({montant,date,note});saveCotisData(all);closeModal('modal-versement');renderCotisations();}
+function delVersement(pid,idx){if(!confirm('Supprimer ce versement ?'))return;const all=getCotisData();if(all[PID]&&all[PID].versements[pid]){all[PID].versements[pid].splice(idx,1);saveCotisData(all);renderCotisations();}}
+</script>
+</body>
+</html>
